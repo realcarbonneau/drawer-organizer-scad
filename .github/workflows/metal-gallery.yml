@@ -2,7 +2,7 @@ name: Render metal cabinet drawer gallery
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'wip/**']
     paths:
       - drawer-organizer-v12.scad
       - drawer-organizer-v12.json
@@ -34,10 +34,10 @@ jobs:
           python -m pip install 'Pillow>=10,<13' 'numpy>=1.26,<3'
       - name: Render genuine OpenSCAD 3D and orthographic views
         run: python -m scripts.metal_gallery --output docs/images/cad
-      - name: Publish four metal drawer preview images
+      - name: Publish metal drawer preview images
         uses: actions/upload-artifact@v4
         with:
-          name: metal-cabinet-drawer-4-views
+          name: metal-cabinet-drawer-views
           path: docs/images/cad/metal-drawer-*.png
           if-no-files-found: error
       - name: Commit actual CAD gallery images
@@ -50,5 +50,6 @@ jobs:
             exit 0
           fi
           git commit -m 'Render metal cabinet drawer CAD views [skip ci]'
-          git pull --rebase origin main
-          git push origin HEAD:main
+          branch="${GITHUB_REF#refs/heads/}"
+          git pull --rebase origin "$branch"
+          git push origin "HEAD:$branch"
