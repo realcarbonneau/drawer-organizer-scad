@@ -90,7 +90,8 @@ and the lower drawer corner setting is 0 mm. The printable trays retain
 the independently adjustable **1 mm elephant-foot relief** and
 **30 mm inner bottom radius**. The complete assembly has the same
 five-tray arrangement as MAXIMERA, with the rear two logical rows fused
-and no middle divider cutouts.
+and no middle divider cutouts. Its logical grid is now six columns × six
+rows; physical tray widths and all other dimensions are unchanged.
 
 These are four real OpenSCAD views of the **Metal Cabinet Drawer** preset, generated with `python -m scripts.metal_gallery`.
 The two elevation views use orthographic projection, so you can inspect
@@ -113,6 +114,42 @@ and height. The lower outside corner relief uses the **larger of**
 the requested drawer-floor clearance and elephant-foot rise. It is
 separate from the wall angle; the inner bottom radius remains at least
 large enough to retain the full wall and base thickness.
+
+## Metal Cabinet Drawer — seven-tray version
+
+Select **Metal Cabinet Drawer (7 Trays)** in the OpenSCAD Customizer. It uses the
+same 315 × 460 × 100 mm drawer, 115 mm printed height, straight walls,
+30 mm inner bottom radius, 1 mm elephant-foot relief, and disabled connectors
+and cutouts as the five-tray preset. Both metal presets use a 6 × 6 logical grid.
+
+The rear group (rows 1–2) is split into two equal trays, the three middle
+trays (rows 3–5) remain unchanged, and the front row (row 6) is split into
+two equal trays. Row settings are `2, 0, 3, 0, 0, 2`.
+
+### Ready-to-print STLs
+
+The connector-free export lives in [`STLs/Metal-Cabinet-Drawer-7-Trays-without-connectors/`](STLs/Metal-Cabinet-Drawer-7-Trays-without-connectors/).
+Print seven physical trays from three unique shapes:
+
+| Tray | Nominal width × depth × height (mm) | Copies |
+| --- | --- | ---: |
+| Rear (rows 1–2) | 157 × 153 × 115 | 2 |
+| Middle (rows 3–5) | 104.67 × 229.5 × 115 | 3 |
+| Front (row 6) | 157 × 76.5 × 115 | 2 |
+
+Follow the generated `manifest.json` for placements and quantities.
+Regenerate using `python -m scripts.export_stls` and render the four
+OpenSCAD CAD views with `python -m scripts.metal_gallery`.
+
+| 1. 3D overview | 2. Top view |
+| --- | --- |
+| <a href="docs/images/cad/metal-drawer-7-trays-3d.png"><img src="docs/images/cad/metal-drawer-7-trays-3d.png" alt="Seven-tray metal cabinet organizer, oblique view" width="256" height="192"></a> | <a href="docs/images/cad/metal-drawer-7-trays-top.png"><img src="docs/images/cad/metal-drawer-7-trays-top.png" alt="Seven-tray metal cabinet organizer, orthographic top view" width="256" height="192"></a> |
+| Two rear trays, three middle trays, two front trays | Orthographic plan showing all seven trays |
+
+| 3. Side view | 4. Front view |
+| --- | --- |
+| <a href="docs/images/cad/metal-drawer-7-trays-side.png"><img src="docs/images/cad/metal-drawer-7-trays-side.png" alt="Seven-tray metal cabinet organizer, side elevation" width="256" height="192"></a> | <a href="docs/images/cad/metal-drawer-7-trays-front.png"><img src="docs/images/cad/metal-drawer-7-trays-front.png" alt="Seven-tray metal cabinet organizer, front elevation" width="256" height="192"></a> |
+| Orthographic long-side elevation | Orthographic front elevation |
 
 ## Connector and print-interface details
 

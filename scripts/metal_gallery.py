@@ -1,6 +1,6 @@
 """Render four genuine OpenSCAD views of the Metal Cabinet Drawer preset.
 
-The four images show one 5-piece assembly from 3D, top, side, and front.
+Each profile is shown from 3D, top, side, and front (eight images total).
 All sides of this preset stay vertical above the print-bed foot relief.
 No Photoshop/AI reconstruction or external reference photo is involved.
 """
@@ -18,6 +18,7 @@ from scripts.organizer_cli import (
 )
 
 PRESET = "Metal Cabinet Drawer"
+SEVEN_PRESET = "Metal Cabinet Drawer (7 Trays)"
 
 
 @dataclass(frozen=True)
@@ -43,8 +44,18 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("docs/images/cad"))
     args = parser.parse_args()
     _, preset = release_paths()
-    parameters = preset_parameters(preset, PRESET)
+    args.output.mkdir(parents=True, exist_ok=True)
+    for name, prefix in ((PRESET, "metal-drawer"), (SEVEN_PRESET, "metal-drawer-7-trays")):
+        render_profile(preset, args.output, name, prefix)
+
+
+def render_profile(preset: Path, output: Path, name: str, prefix: str) -> None:
+    parameters = preset_parameters(preset, name)
     expected = {
+        "Grid_columns": "6",
+        "Grid_rows": "6",
+        "Row_01": "2" if name == SEVEN_PRESET else "1",
+        "Row_06": "2" if name == SEVEN_PRESET else "1",
         "Straight_edges": "true",
         "Rim_left": "false",
         "Rim_right": "false",
@@ -61,10 +72,10 @@ def main() -> None:
            for row in range(1, 7)):
         raise ValueError("Metal preset gallery expects divider cutouts disabled")
 
-    args.output.mkdir(parents=True, exist_ok=True)
-    for view in VIEWS:
-        raw = args.output / (view.name + "-raw.png")
-        final = args.output / (view.name + ".png")
+    for base_view in VIEWS:
+        view = View(base_view.name.replace("metal-drawer", prefix, 1), base_view.camera)
+        raw = output / (view.name + "-raw.png")
+        final = output / (view.name + ".png")
         settings = {
             "Output_mode": 0,
             "Preview_separation_mm": 7,
@@ -78,7 +89,7 @@ def main() -> None:
                 image_focus=view.camera,
                 image_ortho=True,
                 image_render=False,
-                preset_name=PRESET,
+                preset_name=name,
                 timeout=240,
             )
             require_render_ok(result, raw)

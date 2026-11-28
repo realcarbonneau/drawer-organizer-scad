@@ -27,6 +27,7 @@ from scripts.organizer_cli import (
 PROFILE_FOLDERS = (
     (PRESET_NAME, "MAXIMERA-Cutlery"),
     ("Metal Cabinet Drawer", "Metal-Cabinet-Drawer"),
+    ("Metal Cabinet Drawer (7 Trays)", "Metal-Cabinet-Drawer-7-Trays"),
 )
 
 
@@ -47,13 +48,18 @@ def mesh_signature(path: Path, rotate_180: bool = False) -> str:
 
 
 def equivalent_layout_part(previous: tuple[int, int], current: tuple[int, int],
-                           connectors: bool) -> int | None:
+                           connectors: bool, preset_name: str) -> int | None:
     """Return a required Z rotation for symmetric positions in this layout.
 
     The rear tray spans rows 1-2 (one solid), unlike the front row-6 tray.
     The two outside middle trays have centered row-4 cutouts, symmetric side
     taper and symmetric connector station patterns, so rotate 180 degrees.
     """
+    # Straight, flare-free, cutout-free metal profiles have identical
+    # outer/join relief with connectors disabled. Same-row trays differ
+    # only in placement, not geometry (including the split end groups).
+    if preset_name.startswith("Metal Cabinet Drawer") and not connectors:
+        return 0 if previous[0] == current[0] else None
     if previous == (3, 1) and current == (3, 3):
         return 180
     return None
@@ -95,7 +101,7 @@ def export_variant(directory: Path, parts: list[tuple[int, int]],
             turn = 0
             if match is None:
                 for canonical, earlier in canonical_parts.items():
-                    angle = equivalent_layout_part(earlier, (row, col), connectors)
+                    angle = equivalent_layout_part(earlier, (row, col), connectors, preset_name)
                     if angle is None:
                         continue
                     if not np.allclose(current_mesh.extents,
@@ -132,10 +138,12 @@ def export_variant(directory: Path, parts: list[tuple[int, int]],
     # MAXIMERA has distinct center and outside middle trays due to cutouts.
     # Metal cabinet has NO cutouts, so when connectors are off its three
     # middle trays can truly be identical: 3 unique STLs for 5 physical trays.
-    minimum = 3 if preset_name == "Metal Cabinet Drawer" and not connectors else 4
-    if not minimum <= len(counts) <= 5:
+    metal_no_connectors = preset_name.startswith("Metal Cabinet Drawer") and not connectors
+    minimum = 3 if metal_no_connectors else 4
+    maximum = 3 if metal_no_connectors else 5
+    if not minimum <= len(counts) <= maximum:
         raise RuntimeError(
-            f"{preset_name}: expected {minimum}..5 unique tray shapes, "
+            f"{preset_name}: expected {minimum}..{maximum} unique tray shapes, "
             f"got {len(counts)}: {sorted(counts)}"
         )
     connector = None
@@ -180,8 +188,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("STLs"))
     args = parser.parse_args()
     _, preset = release_paths()
-    expected = [(1, 1), (3, 1), (3, 2), (3, 3), (6, 1)]
+    five = [(1, 1), (3, 1), (3, 2), (3, 3), (6, 1)]
+    seven = [(1, 1), (1, 2), (3, 1), (3, 2), (3, 3), (6, 1), (6, 2)]
     for preset_name, folder_prefix in PROFILE_FOLDERS:
+        is_seven = preset_name == "Metal Cabinet Drawer (7 Trays)"
+        expected = seven if is_seven else five
         params = preset_parameters(preset, preset_name)
         parts = default_parts(params)
         if parts != expected:
@@ -189,6 +200,9 @@ def main() -> None:
                                "Update the exporter and README intentionally.")
         for connectors, suffix in ((True, "with-connectors"),
                                    (False, "without-connectors")):
+            # The seven-tray profile is the requested connector-free set.
+            if is_seven and connectors:
+                continue
             export_variant(args.output / f"{folder_prefix}-{suffix}",
                            parts, connectors, preset_name)
 

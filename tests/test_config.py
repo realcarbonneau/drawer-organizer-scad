@@ -57,6 +57,8 @@ def test_preset_keys_exist_as_model_controls():
 def test_metal_cabinet_drawer_profile_settings():
     _, preset = release_paths()
     params = preset_parameters(preset, "Metal Cabinet Drawer")
+    assert params["Grid_columns"] == "6"
+    assert params["Grid_rows"] == "6"
     assert params["Straight_edges"] == "true"
     assert params["Drawer_top_inside_width_mm"] == "315"
     assert params["Drawer_floor_inside_width_mm"] == "315"
@@ -72,6 +74,20 @@ def test_metal_cabinet_drawer_profile_settings():
     assert [int(params[f"Row_{i:02d}"]) for i in range(1,7)] == [1,0,3,0,0,1]
     assert default_parts(params) == [(1,1),(3,1),(3,2),(3,3),(6,1)]
     assert all(params[f"Cutout_row_{i:02d}"] == "false" for i in range(1,11))
+
+
+def test_metal_seven_tray_profile_settings():
+    _, preset = release_paths()
+    five = preset_parameters(preset, "Metal Cabinet Drawer")
+    seven = preset_parameters(preset, "Metal Cabinet Drawer (7 Trays)")
+    assert seven == {**five, "Row_01": "2", "Row_06": "2"}
+    assert default_parts(seven) == [(1,1),(1,2),(3,1),(3,2),(3,3),(6,1),(6,2)]
+    from scripts.export_stls import equivalent_layout_part
+    name = "Metal Cabinet Drawer (7 Trays)"
+    assert equivalent_layout_part((1,1),(1,2),False,name) == 0
+    assert equivalent_layout_part((3,1),(3,2),False,name) == 0
+    assert equivalent_layout_part((6,1),(6,2),False,name) == 0
+    assert equivalent_layout_part((1,1),(6,1),False,name) is None
 
 
 def test_dimension_schema_uses_consistent_inside_names():
