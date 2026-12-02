@@ -42,6 +42,9 @@ jobs:
         run: python -m scripts.chamfer_docs --output docs/images
       - name: Generate ten additional individual-tray screenshots
         run: python -m scripts.tray_gallery --input build/previews --output docs/images
+      - name: Export corrected MAXIMERA profile sets on fit-fix branch
+        if: github.ref == 'refs/heads/fix/maximera-floor-178'
+        run: python -m scripts.export_stls --profile MAXIMERA-Cutlery --output STLs
       - name: Upload rendered STLs and preview screenshots
         uses: actions/upload-artifact@v4
         with:
@@ -70,7 +73,10 @@ jobs:
             exit 0
           fi
           git add docs/images/
+          if [ "$branch" = 'fix/maximera-floor-178' ]; then
+            git add STLs/MAXIMERA-Cutlery-with-connectors/ STLs/MAXIMERA-Cutlery-without-connectors/
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m 'Refresh README screenshots [skip ci]'
+            git commit -m 'Publish verified OpenSCAD builds and screenshots [skip ci]'
             git push origin "HEAD:$branch"
           fi

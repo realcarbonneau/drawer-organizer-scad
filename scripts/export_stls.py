@@ -162,8 +162,17 @@ def export_variant(directory: Path, parts: list[tuple[int, int]],
         )
         require_render_ok(result, output)
         mesh_signature(output)
+    _, config = release_paths()
+    parameters = preset_parameters(config, preset_name)
     manifest = {
         "profile": preset_name,
+        "drawer_floor_inside_width_mm": float(parameters["Drawer_floor_inside_width_mm"]),
+        "inner_bottom_radius_requested_mm": float(parameters["Inner_bottom_radius_mm"]),
+        "inner_bottom_radius_effective_mm": max(
+            float(parameters["Inner_bottom_radius_mm"]),
+            float(parameters["Base_thickness_mm"]) + max(
+                float(parameters["Drawer_floor_corner_radius_mm"]),
+                float(parameters["Elephant_foot_mm"]))),
         "connectors_enabled": connectors,
         "placements": placements,
         "tray_stls": [
@@ -186,11 +195,15 @@ def export_variant(directory: Path, parts: list[tuple[int, int]],
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("STLs"))
+    parser.add_argument("--profile", choices=[prefix for _, prefix in PROFILE_FOLDERS],
+                        help="Export only the specified profile family")
     args = parser.parse_args()
     _, preset = release_paths()
     five = [(1, 1), (3, 1), (3, 2), (3, 3), (6, 1)]
     seven = [(1, 1), (1, 2), (3, 1), (3, 2), (3, 3), (6, 1), (6, 2)]
     for preset_name, folder_prefix in PROFILE_FOLDERS:
+        if args.profile and folder_prefix != args.profile:
+            continue
         is_seven = preset_name == "Metal Cabinet Drawer (7 Trays)"
         expected = seven if is_seven else five
         params = preset_parameters(preset, preset_name)
@@ -203,8 +216,10 @@ def main() -> None:
             # The seven-tray profile is the requested connector-free set.
             if is_seven and connectors:
                 continue
+            export_preset = ("MAXIMERA Cutlery (With Connectors)"
+                             if preset_name == PRESET_NAME and connectors else preset_name)
             export_variant(args.output / f"{folder_prefix}-{suffix}",
-                           parts, connectors, preset_name)
+                           parts, connectors, export_preset)
 
 
 if __name__ == "__main__":

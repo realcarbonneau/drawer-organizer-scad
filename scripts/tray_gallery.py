@@ -35,16 +35,16 @@ class TrayView:
 # Rear: rows 1-2 fused; middle: rows 3-5, columns 1-3; front: row 6.
 # For the middle, the access openings are in logical row 4, Y=118.5.
 TRAY_VIEWS = (
-    TrayView("tray-rear-angle", 1, 1, (94.5,79,35,42,0,145,880)),
-    TrayView("tray-rear-underside", 1, 1, (94.5,79,18,145,0,35,950)),
-    TrayView("tray-middle-left-angle", 3, 1, (31.5,118.5,35,55,0,145,970)),
-    TrayView("tray-middle-left-cutout", 3, 1, (58,118.5,44,70,0,38,485), True),
-    TrayView("tray-middle-center-angle", 3, 2, (31.5,118.5,35,47,0,20,970)),
-    TrayView("tray-middle-center-cutout", 3, 2, (58,118.5,44,73,0,42,485), True),
-    TrayView("tray-middle-right-angle", 3, 3, (31.5,118.5,35,53,0,-32,970)),
+    TrayView("tray-rear-angle", 1, 1, (88.5,79,35,42,0,145,880)),
+    TrayView("tray-rear-underside", 1, 1, (88.5,79,18,145,0,35,950)),
+    TrayView("tray-middle-left-angle", 3, 1, (29.5,118.5,35,55,0,145,970)),
+    TrayView("tray-middle-left-cutout", 3, 1, (54,118.5,44,70,0,38,485), True),
+    TrayView("tray-middle-center-angle", 3, 2, (29.5,118.5,35,47,0,20,970)),
+    TrayView("tray-middle-center-cutout", 3, 2, (54,118.5,44,73,0,42,485), True),
+    TrayView("tray-middle-right-angle", 3, 3, (29.5,118.5,35,53,0,-32,970)),
     TrayView("tray-middle-right-cutout", 3, 3, (5,118.5,44,72,0,142,485), True),
-    TrayView("tray-front-angle", 6, 1, (94.5,39.5,35,44,0,140,800)),
-    TrayView("tray-front-underside", 6, 1, (94.5,39.5,18,145,0,35,900)),
+    TrayView("tray-front-angle", 6, 1, (88.5,39.5,35,44,0,140,800)),
+    TrayView("tray-front-underside", 6, 1, (88.5,39.5,18,145,0,35,900)),
 )
 
 

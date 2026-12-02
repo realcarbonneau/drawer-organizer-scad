@@ -12,7 +12,7 @@ These are **OpenSCAD previews from v12 geometry**, not photos or slicer results.
 
 ## Default printable cutlery profile
 
-The named OpenSCAD preset **MAXIMERA Cutlery (Default)** uses five physical trays: one fused full-width rear tray spanning rows 1–2, three middle trays spanning rows 3–5, and one full-width front tray in row 6. The preset starts with connectors **off**. The fused rear tray is 189 × 158 mm; the front tray is 189 × 79 mm. The two outside middle trays may share one STL after 180° rotation, for four distinct printable tray shapes. The earlier **Kitchen cutlery drawer** preset remains available as a connector-enabled variant.
+The named OpenSCAD preset **MAXIMERA Cutlery (Default)** uses five physical trays: one fused full-width rear tray spanning rows 1–2, three middle trays spanning rows 3–5, and one full-width front tray in row 6. The preset starts with connectors **off** and uses the measured **178 mm drawer-floor width** (formerly 190 mm). The nominal fused rear tray is 177 × 158 mm; the nominal front tray is 177 × 79 mm, before exterior taper and lower corner relief. The two outside middle trays may share one STL after 180° rotation, for four distinct printable tray shapes. Select **MAXIMERA Cutlery (With Connectors)** for the connector-enabled version (the earlier **Kitchen cutlery drawer** remains an equivalent alias). Both use the same exterior geometry, 218 mm top width and 10 mm outside drawer-corner relief. The connector-free preset requests automatic inner rounding (12 mm effective); the connector-enabled preset retains 30 mm interior rounding to protect the existing socket geometry.
 
 ### Ready-to-print STLs
 
@@ -28,7 +28,7 @@ The two export sets live under [`STLs/`](STLs/): `MAXIMERA-Cutlery-with-connecto
 | Middle tray with dividers | Full-width front tray |
 | --- | --- |
 | <a href="docs/images/cad/middle-tray.png"><img src="docs/images/cad/middle-tray.png" alt="Middle tray with dividers" width="256" height="192"></a> | <a href="docs/images/cad/front-tray.png"><img src="docs/images/cad/front-tray.png" alt="Full-width front tray" width="256" height="192"></a> |
-| Selected middle section from row 3; 30 mm inner bottom radius | Selected front section from row 6, printed independently |
+| Selected middle section from row 3; 12 mm effective inner bottom radius | Selected front section from row 6, printed independently |
 
 | Interior divider access cutout | Loose connector output |
 | --- | --- |
@@ -177,7 +177,7 @@ The 10 mm exterior drawer-side slope is the larger drawer-floor-radius clearance
 ## Print and export
 
 1. Keep `drawer-organizer-v12.scad` and `drawer-organizer-v12.json` together. Open the SCAD file in OpenSCAD 2021.01 or later.
-2. Select the **Kitchen cutlery drawer** preset and change the drawer/grid dimensions to match the actual drawer.
+2. Select **MAXIMERA Cutlery (Default)** (no connectors) or **MAXIMERA Cutlery (With Connectors)** and change the drawer/grid dimensions to match the actual drawer.
 3. Set **Output mode** to **Selected tray** (`1`). Select row and column, press **F6**, and export its STL. A continued row belongs to the group started above it; selecting that row exports the complete grouped tray.
 4. Repeat for each physical tray. Set **Output mode** to **Loose dogbone connectors** (`2`) to export the connectors. **Full layout** (`0`) is an inspection view, not a single print job.
 5. Print the trays and connectors with their bottoms on the build plate. Insert dogbones upward into neighboring underside sockets after printing. The connectors are removable; no locking undercuts are modeled.
@@ -189,12 +189,12 @@ One **Elephant_foot_mm = 1** setting now controls all printed first-layer edges:
 | Parameter | v12 preset | Interpretation |
 | --- | ---: | --- |
 | Straight edges | Off by default | When checked, use top width at the floor; ignore Drawer_floor_width_mm |
-| Drawer top inside width / floor inside width | 218 / 190 | Measured inside widths; 1 mm total clearance is subtracted |
+| Drawer top inside width / floor inside width | 218 / 178 | Measured inside widths; 1 mm total clearance is subtracted |
 | Drawer inside length / inside height | 475 / 65 | Measured from front to rear / floor to drawer rim |
 | Grid | 3 columns × 6 rows | Row 1 is rear; column 1 is left as viewed from the drawer front |
 | Row starts | 1, continued, 3, continued, continued, 1 | Five trays: one fused full-width rear, three middle, front full width |
 | Floor / wall thickness | 2 / 2 | Nominal base and divider stock |
-| **Inner bottom radius** | **30 mm** | Requested shared concave floor-to-wall fillet; changed from automatic in v11 |
+| **Inner bottom radius** | **0 (automatic)** | Connector-free MAXIMERA: 12 mm effective; connector-enabled MAXIMERA: 30 mm |
 | Inner bottom radius = 0 | automatic | Structural minimum, **12 mm** for this preset (10 mm exterior chamfer rise + 2 mm stock) |
 | Soft exposed-edge radius | 0.6 | Top wall and accessible cutout edge treatment |
 | Print overhang angle | 60° above build plate | Shared for exterior slopes, joining-edge relief and connector bevel |
@@ -207,13 +207,13 @@ One **Elephant_foot_mm = 1** setting now controls all printed first-layer edges:
 | Default interior divider cutout | Row 4 enabled | Pre-rounding base width 25; rounding diameter 20; riser angle 75° |
 | Loose connector count in preview/export | 1 | Connector-only export; duplicate in the slicer |
 
-At the default preset, nominal floor width after clearance is 189 mm, and usable drawer length before tray-edge wall/fillet losses is 474 mm. Logical cell pitch is 63 × 79 mm. Actual clear floor area is reduced by the walls and circular bottom fillets.
+At the default preset, nominal floor width after clearance is 177 mm, and usable drawer length before tray-edge wall/fillet losses is 474 mm. Logical cell pitch is 59 × 79 mm. Actual clear floor area is reduced by the walls and circular bottom fillets. The 10 mm external lower-side chamfer is retained independently of the inner radius; the nominal 177 mm floor span is further inset at the print bed. Verify a physical test fit before printing a complete set: the actual curved drawer wall profile has not been measured at intermediate heights.
 
 ## Geometry and fit rules
 
 - **Plan and grouping.** Row 1 is farthest from the user (rear). A `Continue previous` row enlarges the tray immediately behind it rather than adding another seam. Column 1 is left when facing the open drawer.
 - **Exterior walls.** Left/right outer walls widen with drawer height and can flare above the rim. Front/rear ends remain vertical above their 1 mm elephant-foot rise and below any optional rim flare. The floor-to-side chamfer rises by the larger of the metal drawer's required lower corner radius and Elephant_foot_mm. An impossible exterior fit is rejected with an echo rather than clipped.
-- **Inside fillet.** v12 requests a 30 mm concave inside floor-to-wall radius by default. The effective fillet is the larger of the entered value and its structural minimum. Enter **0** for automatic minimum. Adjacent rounds may meet in a shallow valley rather than leaving a horizontal flat area.
+- **Inside fillet.** The connector-free MAXIMERA preset requests the automatic concave inside floor-to-wall radius (12 mm effective); the connector-enabled MAXIMERA preset retains 30 mm. The effective fillet is the larger of the entered value and its structural minimum. Enter **0** for automatic minimum. Adjacent rounds may meet in a shallow valley rather than leaving a horizontal flat area.
 - **Connector outline.** Each loose dogbone has two circular 12 mm-diameter heads and an 8 mm web. Nominal straight span between lobe intersections is 4 mm at 2 mm tray wall thickness. Male connector upper height follows the same calculated interior fillet as the protected female socket roof, at a different constant radial offset.
 - **Socket position.** All true joining edges receive sockets when connectors are enabled. Their stations are computed from available seam length and connector spacing. The pockets are blind and open on the underside only.
 - **Clearances.** Side and top tolerances change the female pocket, not the male's upper fitting dimensions. The same generalized elephant-foot chamfer changes only the socket entrance and the loose piece's build-plate edge; it does not add a locking taper.
@@ -236,7 +236,7 @@ Tests cover OpenSCAD F5/F6 output, watertight individual tray/connector meshes, 
 
 ## Version history
 
-- **v12:** configurable inner bottom radius (currently 30 mm by default; 0 remains automatic), unified first-layer relief, and geometry-matched underside connector sockets; technical reference screenshots and documentation.
+- **v12:** configurable inner bottom radius (automatic for connector-free MAXIMERA; 30 mm for the connector-enabled preset), unified first-layer relief, and geometry-matched underside connector sockets; technical reference screenshots and documentation.
 - **v11:** prior release, retrievable from Git history. Only the current v12 SCAD/JSON pair is retained in the repository root.
 
 ## Reference drawers

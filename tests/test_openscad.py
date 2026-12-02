@@ -17,10 +17,12 @@ from scripts.organizer_cli import (
 )
 
 
-def openscad_render(*args, **kwargs):
-    # Keep historical five-tray geometry regression fixtures intact. The new
-    # named default is independently checked below and by STL export.
-    return _openscad_render(*args, preset_name=LEGACY_PRESET_NAME, **kwargs)
+def openscad_render(output, overrides=None, **kwargs):
+    # Preserve the explicit historical 190-mm test fixture for regression
+    # comparisons with existing connector/fillet reference geometry. Production
+    # 178-mm presets are exercised separately below and by every STL export.
+    return _openscad_render(output, {"Drawer_floor_inside_width_mm": 190, **(overrides or {})},
+                            preset_name=LEGACY_PRESET_NAME, **kwargs)
 
 
 def test_named_maximera_default_has_fused_rear_and_five_trays_without_connectors():
@@ -34,6 +36,38 @@ def test_named_maximera_default_has_fused_rear_and_five_trays_without_connectors
     assert params['Rim_front'] == params['Rim_rear'] == 'false'
     assert params['Loose_connector_quantity'] == '1'
     assert preset_parameters(config, LEGACY_PRESET_NAME)['Row_02'] == '0'
+
+
+@pytest.mark.parametrize("preset_name,radius", [
+    ("MAXIMERA Cutlery (Default)", 12),
+    ("MAXIMERA Cutlery (With Connectors)", 30),
+])
+def test_measured_maximera_floor_and_bottom_relief(tmp_path, preset_name, radius):
+    path = tmp_path / f"maximera-floor-r{radius}.stl"
+    result = _openscad_render(path, {"Output_mode": 1, "Selected_row": 1,
+                                   "Selected_column": 1},
+                              preset_name=preset_name, timeout=300)
+    require_render_ok(result, path)
+    mesh = trimesh.load(path, force="mesh", process=True)
+    assert mesh.is_watertight and mesh.body_count == 1 and mesh.volume > 0
+    assert mesh.bounds[0, 2] == pytest.approx(0, abs=0.03)
+    # Measure the actual outside mesh, not just the requested dimensions.
+    # The 10-mm chamfer follows the slope of the measured 178/218 drawer.
+    slope = 20 / 65
+    for z in (0.2, 5, 10, 30, 60):
+        section = mesh.section(plane_origin=[0,0,z], plane_normal=[0,0,1])
+        assert section is not None
+        pts = np.vstack(section.discrete)
+        width = np.ptp(pts[:,0])
+        nominal = 177 + 2*slope*z
+        relief = 2*max(0,10-z)*(1/math.tan(math.radians(60))-slope)
+        assert width == pytest.approx(nominal-relief, abs=0.08)
+    out = result.stdout + result.stderr
+    match = re.search(
+        r'"INNER BOTTOM ROUNDING \(requested / chamfer-protected minimum / effective\)", '
+        r'([\d.e+-]+), ([\d.e+-]+), ([\d.e+-]+)', out)
+    assert match
+    assert float(match.group(3)) == pytest.approx(radius)
 
 
 def render_stl(tmp_path, name, overrides):

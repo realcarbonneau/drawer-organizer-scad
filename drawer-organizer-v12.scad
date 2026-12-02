@@ -14,7 +14,7 @@ Straight_edges = false;
 // Measured inside dimensions; height is measured to the drawer rim.
 // When Straight_edges is true, the floor width input is ignored.
 Drawer_top_inside_width_mm = 218; // [60:1:1000]
-Drawer_floor_inside_width_mm = 190; // [50:1:1000]
+Drawer_floor_inside_width_mm = 178; // [50:1:1000]
 Drawer_inside_length_mm = 475; // [60:1:1200]
 Drawer_inside_height_mm = 65; // [20:1:200]
 // Separate lower OUTSIDE clearance for the drawer's own floor corner.
@@ -62,12 +62,13 @@ Base_thickness_mm = 2.0; // [0.8:0.1:5]
 // Additional reinforcements around the dogbone sockets use this thickness.
 Wall_thickness_mm = 2.0; // [0.8:0.1:5]
 // Requested shared INSIDE floor-to-wall fillet radius (mm).
-// Zero = automatically use the structural minimum derived from the connector
-// sockets, minimum floor stock, and lower exterior chamfer. A smaller nonzero
+// Zero = automatically use the structural minimum derived from the lower
+// exterior chamfer and minimum floor stock. Use 30 for the connector preset.
+// A smaller nonzero
 // radius cannot compromise the minimum thickness: it will be raised to the
 // structural minimum and a warning is echoed. A larger radius fills more of
 // the tray floor corner and automatically shortens connector head pockets.
-Inner_bottom_radius_mm = 30; // [0:0.5:100]
+Inner_bottom_radius_mm = 0; // [0:0.5:100]
 // Soft touch rounding of exposed top edges and the divider cutout ridge.
 Soft_edge_radius_mm = 0.6; // [0:0.1:1.5]
 
@@ -1078,7 +1079,7 @@ let(z0=cutout_floor_z(),
 echo("DOGBONE max height / lobe diameter / straight center length / interior bottom R",
      CONNECTOR_HEIGHT,2*HEAD_R,CONNECTOR_STRAIGHT_LENGTH,INNER_BOTTOM_R);
 // Explain the logical pitch independently of the per-row split count.
-// Example: usable W0=189, columns=3 => width pitch 63;
+// Example: usable W0=177, columns=3 => width pitch 59;
 // usable DY=474, rows=6 => depth pitch 79.
 echo("GRID UNIT NOMINAL WIDTH x DEPTH (mm, before walls)",
      GRID_UNIT_WIDTH,ROW_DEPTH);

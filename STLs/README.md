@@ -16,6 +16,8 @@ and no access cutouts.
 - [Without connectors](MAXIMERA-Cutlery-without-connectors/): unique tray
   STLs with no sockets.
 
+The MAXIMERA sets use the corrected measured floor width of **178 mm** (177 mm nominal after clearance), with the original 10 mm outside bottom-corner relief. The connector-free set uses **12 mm effective inner rounding** (automatic), while the connector-enabled set retains **30 mm**. Neither requires manually changing the radius before exporting from its matching named preset.
+
 ## Print quantities and positions
 
 The default layout has **five physical trays**. The entire rear section,

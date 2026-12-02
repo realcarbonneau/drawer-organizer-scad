@@ -104,6 +104,24 @@ def test_dimension_schema_uses_consistent_inside_names():
         assert f"{name} =" in scad
 
 
+def test_maximera_connector_and_connector_free_presets():
+    _, preset = release_paths()
+    plain = preset_parameters(preset)
+    connected = preset_parameters(preset, "MAXIMERA Cutlery (With Connectors)")
+    legacy = preset_parameters(preset, "Kitchen cutlery drawer")
+    assert connected == legacy
+    assert plain["Drawer_floor_inside_width_mm"] == connected["Drawer_floor_inside_width_mm"] == "178"
+    assert plain["Drawer_floor_corner_radius_mm"] == connected["Drawer_floor_corner_radius_mm"] == "10"
+    assert plain["Drawer_top_inside_width_mm"] == connected["Drawer_top_inside_width_mm"] == "218"
+    assert plain["Connectors_enabled"] == "false"
+    assert connected["Connectors_enabled"] == "true"
+    assert plain["Inner_bottom_radius_mm"] == "0"
+    assert connected["Inner_bottom_radius_mm"] == "30"
+    assert {k for k in plain if plain[k] != connected[k]} == {
+        "Inner_bottom_radius_mm", "Connectors_enabled", "Loose_connector_quantity"}
+    assert default_parts(plain) == default_parts(connected)
+
+
 def test_default_grid_and_row_continuations():
     _,preset=release_paths()
     params=preset_parameters(preset)
@@ -164,8 +182,9 @@ def test_customizer_controls_and_defaults():
     assert params["Base_thickness_mm"] == "2"
     assert params["Wall_thickness_mm"] == "2"
     assert params["Soft_edge_radius_mm"] == "0.6"
-    assert params["Inner_bottom_radius_mm"] == "30"
-    assert "Inner_bottom_radius_mm = 30; // [0:0.5:100]" in scad
+    assert params["Drawer_floor_inside_width_mm"] == "178"
+    assert params["Inner_bottom_radius_mm"] == "0"
+    assert "Inner_bottom_radius_mm = 0; // [0:0.5:100]" in scad
     assert "preview_loose_connectors();" in scad
     assert "color([0.18,0.49,0.51])" in scad
     assert scad.count("color([0.90,0.62,0.25])") >= 2
@@ -261,7 +280,7 @@ def test_readme_visuals_are_camera_fitted_and_never_cropped():
     assert 'image_focus=focus' in build
     assert '"cutout-closeup"' in build
     assert '"full-layout": ((107,250,37,58,0,35,1500)' in build
-    assert '"front-tray": ((94.5,39.5,35,62,0,35,750)' in build
+    assert '"front-tray": ((88.5,39.5,35,62,0,35,750)' in build
     assert 'verify_preview_framing(destination' in build
     assert "'cutout-closeup.png'" in gallery
     assert '"Render_facets": 64' in build
