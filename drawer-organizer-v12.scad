@@ -28,7 +28,7 @@ Drawer_total_clearance_mm = 1; // [0:0.1:6]
 // Maximum compartments allowed in any row; increase when a row needs more.
 Grid_columns = 3; // [1:1:10]
 // Rear to front.
-Grid_rows = 6; // [1:1:10]
+Grid_rows = 6; // [1:1:13]
 Row_01 = 1; // [1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
 Row_02 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
 Row_03 = 3; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
@@ -39,6 +39,9 @@ Row_07 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compart
 Row_08 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
 Row_09 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
 Row_10 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
+Row_11 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
+Row_12 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
+Row_13 = 0; // [0:Continue previous,1:1 compartment,2:2 compartments,3:3 compartments,4:4 compartments,5:5 compartments,6:6 compartments,7:7 compartments,8:8 compartments,9:9 compartments,10:10 compartments]
 
 /* [03 - Tray geometry and printing] */
 // Angle from horizontal, shared by all ramps, beveled entry and bottom chamfers.
@@ -104,6 +107,9 @@ Cutout_row_07 = false;
 Cutout_row_08 = false;
 Cutout_row_09 = false;
 Cutout_row_10 = false;
+Cutout_row_11 = false;
+Cutout_row_12 = false;
+Cutout_row_13 = false;
 // Unrounded base gap, where the straight risers meet the notch floor.
 Cutout_base_width_mm = 25;
 Cutout_round_diameter_mm = 20; // [0:1:40]
@@ -123,7 +129,7 @@ Manual_join_rear = false;
 Output_mode = 0; // [0:Full layout preview,1:Selected tray,2:Loose dogbone connectors]
 Selected_column = 1; // [1:Selected column 1,2:Selected column 2,3:Selected column 3,4:Selected column 4,5:Selected column 5,6:Selected column 6,7:Selected column 7,8:Selected column 8,9:Selected column 9,10:Selected column 10]
 // Selected row 1=REAR; a continued row selects its whole multi-row tray.
-Selected_row = 1; // [1:Selected row 1,2:Selected row 2,3:Selected row 3,4:Selected row 4,5:Selected row 5,6:Selected row 6,7:Selected row 7,8:Selected row 8,9:Selected row 9,10:Selected row 10]
+Selected_row = 1; // [1:Selected row 1,2:Selected row 2,3:Selected row 3,4:Selected row 4,5:Selected row 5,6:Selected row 6,7:Selected row 7,8:Selected row 8,9:Selected row 9,10:Selected row 10,11:Selected row 11,12:Selected row 12,13:Selected row 13]
 Loose_connector_quantity = 1; // [1:1:60]
 // Clear edge-to-edge gap between adjacent loose dogbones in the full layout.
 // Independent of the socket pitch and the separated tray preview.
@@ -139,9 +145,10 @@ Render_facets = 40; // [3:1:200]
 $fn=Render_facets;
 E=0.015;
 row_values=[Row_01,Row_02,Row_03,Row_04,Row_05,
-            Row_06,Row_07,Row_08,Row_09,Row_10];
+            Row_06,Row_07,Row_08,Row_09,Row_10,Row_11,Row_12,Row_13];
 cutout_values=[Cutout_row_01,Cutout_row_02,Cutout_row_03,Cutout_row_04,Cutout_row_05,
-               Cutout_row_06,Cutout_row_07,Cutout_row_08,Cutout_row_09,Cutout_row_10];
+               Cutout_row_06,Cutout_row_07,Cutout_row_08,Cutout_row_09,Cutout_row_10,
+               Cutout_row_11,Cutout_row_12,Cutout_row_13];
 
 // Effective width at the floor equals the top when Straight_edges is checked.
 // Otherwise, the drawer may expand, remain straight, or taper inward.
@@ -274,7 +281,7 @@ function is_join(side,outer) = (is_standalone() && Manual_joiner_override)
     ? (side=="left"?Manual_join_left:side=="right"?Manual_join_right:side=="front"?Manual_join_front:Manual_join_rear)
     : Connectors_enabled && !outer;
 
-assert(Grid_rows>=1&&Grid_rows<=10&&Grid_columns>=1&&Grid_columns<=10,"Grid rows and columns must be 1..10.");
+assert(Grid_rows>=1&&Grid_rows<=13&&Grid_columns>=1&&Grid_columns<=10,"Grid rows must be 1..13 and columns 1..10.");
 assert(Row_01>=1,"Row 1 must start a tray group.");
 assert(min([for(r=[1:Grid_rows]) splits_at(r)])>=0&&max([for(r=[1:Grid_rows]) splits_at(r)])<=10,"Each row must have 0..10 compartments.");
 // A row may request more than the configured grid width, but that is a

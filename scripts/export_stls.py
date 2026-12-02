@@ -26,6 +26,7 @@ from scripts.organizer_cli import (
 
 PROFILE_FOLDERS = (
     (PRESET_NAME, "MAXIMERA-Cutlery"),
+    ("MAXIMERA Cutlery (6 Trays)", "MAXIMERA-Cutlery-6-Trays"),
     ("Metal Cabinet Drawer", "Metal-Cabinet-Drawer"),
     ("Metal Cabinet Drawer (7 Trays)", "Metal-Cabinet-Drawer-7-Trays"),
 )
@@ -60,6 +61,9 @@ def equivalent_layout_part(previous: tuple[int, int], current: tuple[int, int],
     # only in placement, not geometry (including the split end groups).
     if preset_name.startswith("Metal Cabinet Drawer") and not connectors:
         return 0 if previous[0] == current[0] else None
+    if preset_name == "MAXIMERA Cutlery (6 Trays)":
+        # Row 8 is centered within the seven-row middle group.
+        return 180 if previous == (5, 1) and current == (5, 3) else None
     if previous == (3, 1) and current == (3, 3):
         return 180
     return None
@@ -141,6 +145,8 @@ def export_variant(directory: Path, parts: list[tuple[int, int]],
     metal_no_connectors = preset_name.startswith("Metal Cabinet Drawer") and not connectors
     minimum = 3 if metal_no_connectors else 4
     maximum = 3 if metal_no_connectors else 5
+    if preset_name == "MAXIMERA Cutlery (6 Trays)":
+        minimum, maximum = 3, 5
     if not minimum <= len(counts) <= maximum:
         raise RuntimeError(
             f"{preset_name}: expected {minimum}..{maximum} unique tray shapes, "
@@ -186,13 +192,19 @@ def export_variant(directory: Path, parts: list[tuple[int, int]],
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=Path("STLs"))
+    parser.add_argument("--profile", choices=[folder for _, folder in PROFILE_FOLDERS],
+                        help="Only regenerate the selected profile family")
     args = parser.parse_args()
     _, preset = release_paths()
     five = [(1, 1), (3, 1), (3, 2), (3, 3), (6, 1)]
     seven = [(1, 1), (1, 2), (3, 1), (3, 2), (3, 3), (6, 1), (6, 2)]
+    six = [(1, 1), (3, 1), (5, 1), (5, 2), (5, 3), (12, 1)]
     for preset_name, folder_prefix in PROFILE_FOLDERS:
+        if args.profile and folder_prefix != args.profile:
+            continue
+        is_six = preset_name == "MAXIMERA Cutlery (6 Trays)"
         is_seven = preset_name == "Metal Cabinet Drawer (7 Trays)"
-        expected = seven if is_seven else five
+        expected = six if is_six else seven if is_seven else five
         params = preset_parameters(preset, preset_name)
         parts = default_parts(params)
         if parts != expected:
@@ -201,7 +213,7 @@ def main() -> None:
         for connectors, suffix in ((True, "with-connectors"),
                                    (False, "without-connectors")):
             # The seven-tray profile is the requested connector-free set.
-            if is_seven and connectors:
+            if (is_seven or is_six) and connectors:
                 continue
             export_variant(args.output / f"{folder_prefix}-{suffix}",
                            parts, connectors, preset_name)

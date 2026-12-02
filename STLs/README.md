@@ -1,13 +1,14 @@
 # Drawer organizer STL profiles (v12)
 
-These printer-ready files are exported from three named OpenSCAD presets:
-**MAXIMERA Cutlery (Default)**, **Metal Cabinet Drawer**, and **Metal Cabinet Drawer (7 Trays)**, with dimensions
-defined in `drawer-organizer-v12.json`. The first two presets use five physical trays:
+These printer-ready files are exported from four named OpenSCAD presets:
+**MAXIMERA Cutlery (Default)**, **MAXIMERA Cutlery (6 Trays)**, **Metal Cabinet Drawer**, and **Metal Cabinet Drawer (7 Trays)**, with dimensions
+defined in `drawer-organizer-v12.json`. The original MAXIMERA and five-tray metal cabinet presets use five physical trays:
 one fused full-width tray spanning rows 1–2, three side-by-side trays
 spanning rows 3–5, and a full-width tray in row 6. The metal cabinet
 preset uses 315 × 460 × 100 mm interior dimensions, plus 15 mm above the rim, straight sides,
 and no access cutouts.
 
+- [MAXIMERA Cutlery — six trays, without connectors](MAXIMERA-Cutlery-6-Trays-without-connectors/): two successive full-width rear trays, three 255.23 mm middle trays and one full-width front tray; 17 mm exterior chamfer and R19 automatic inside rounding. Follow its manifest for quantities.
 - [Metal Cabinet Drawer — seven trays, without connectors](Metal-Cabinet-Drawer-7-Trays-without-connectors/): 2 rear + 3 middle + 2 front trays, three unique STL shapes.
 - [Metal Cabinet Drawer — with connectors](Metal-Cabinet-Drawer-with-connectors/)
 - [Metal Cabinet Drawer — without connectors](Metal-Cabinet-Drawer-without-connectors/)

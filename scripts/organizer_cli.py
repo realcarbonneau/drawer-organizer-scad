@@ -48,8 +48,8 @@ def default_parts(parameters: dict[str, str]) -> list[tuple[int, int]]:
     """Return (starting row, column) for each tray in rear-to-front order."""
     rows = int(parameters["Grid_rows"])
     columns = int(parameters["Grid_columns"])
-    if not 1 <= rows <= 10 or not 1 <= columns <= 10:
-        raise ValueError("Grid dimensions must be 1..10")
+    if not 1 <= rows <= 13 or not 1 <= columns <= 10:
+        raise ValueError("Grid rows must be 1..13 and columns 1..10")
     parts = []
     for row in range(1, rows + 1):
         n = int(parameters[f"Row_{row:02d}"])

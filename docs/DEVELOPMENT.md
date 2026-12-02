@@ -15,6 +15,8 @@
 - The `Metal Cabinet Drawer` preset is **315 × 460 × 100 mm inside, plus 15 mm above the rim (115 mm total printed height)**, straight-sided, with the drawer's outer floor corner radius at 0 mm, a five-piece layout, 1 mm elephant-foot relief and 30 mm internal tray bottom fillet, no access cutouts. Both metal cabinet presets use six logical columns and six rows; the **Metal Cabinet Drawer (7 Trays)** preset changes only Row_01 and Row_06 from 1 to 2, retaining Row_02 as continuation. Its connector-free export must contain three unique tray STLs and seven placements (2 rear, 3 middle, 2 front).
 - The wall taper uses **only measured top/floor inside widths and drawer inside height**. The lower chamfer is a separate relief starting at the measured tapered wall's lower crest; its rise is the larger of drawer-floor clearance or elephant-foot relief. A 315/314 mm top/floor drawer with a 10 mm corner radius must render. Do not use side widening to validate a corner chamfer.
 
+- The new MAXIMERA six-tray variation uses 13 logical rows (2+2+7+2), unchanged nominal sidewall slope, 17 mm lower relief, automatic R19 without connectors or R30 with connectors. Only the connector-free variant is exported; keep the original five-tray presets and files unchanged. The centered access cutout is row 8.
+
 ## Geometry and UI invariants
 
 - Top-down drawer orientation: row 1 = REAR/farthest; column 1 = LEFT. A **Continue previous** row dropdown value extends the preceding group. Invalid selected parts and row splits that exceed Grid_columns print a helpful message and generate no geometry, without assertions.

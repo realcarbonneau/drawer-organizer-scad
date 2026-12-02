@@ -386,3 +386,27 @@ def test_metal_gallery_uses_four_genuine_3d_and_orthographic_views():
     previews = [readme.index(f"docs/images/cad/{v.name}.png") for v in VIEWS]
     assert previews == sorted(previews)
 
+
+def test_maximera_six_tray_presets():
+    _, preset = release_paths()
+    plain = preset_parameters(preset, "MAXIMERA Cutlery (6 Trays)")
+    connected = preset_parameters(preset, "MAXIMERA Cutlery (6 Trays With Connectors)")
+    original = preset_parameters(preset)
+    assert plain["Grid_rows"] == "13" and plain["Grid_columns"] == "3"
+    assert [int(plain[f"Row_{i:02d}"]) for i in range(1,14)] == [1,0,1,0,3,0,0,0,0,0,0,1,0]
+    assert default_parts(plain) == [(1,1),(3,1),(5,1),(5,2),(5,3),(12,1)]
+    assert default_parts(connected) == default_parts(plain)
+    assert plain["Cutout_row_08"] == "true"
+    assert sum(plain[f"Cutout_row_{i:02d}"] == "true" for i in range(1,14)) == 1
+    for key in ("Drawer_top_inside_width_mm", "Drawer_floor_inside_width_mm",
+                "Drawer_inside_height_mm", "Print_overhang_angle_deg", "Tray_height_above_rim_mm",
+                "Base_thickness_mm", "Wall_thickness_mm"):
+        assert plain[key] == connected[key] == original[key]
+    assert plain["Drawer_floor_corner_radius_mm"] == connected["Drawer_floor_corner_radius_mm"] == "17"
+    assert plain["Inner_bottom_radius_mm"] == "0"
+    assert connected["Inner_bottom_radius_mm"] == original["Inner_bottom_radius_mm"] == "30"
+    assert plain["Connectors_enabled"] == "false"
+    assert connected["Connectors_enabled"] == "true"
+    for key in original:
+        if key.startswith("Connector_"):
+            assert plain[key] == connected[key] == original[key]

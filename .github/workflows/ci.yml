@@ -42,6 +42,11 @@ jobs:
         run: python -m scripts.chamfer_docs --output docs/images
       - name: Generate ten additional individual-tray screenshots
         run: python -m scripts.tray_gallery --input build/previews --output docs/images
+      - name: Generate six-tray MAXIMERA CAD views
+        run: python -m scripts.maximera_gallery
+      - name: Export six-tray connector-free STLs for verification
+        if: github.ref == 'refs/heads/fix/maximera-six-trays'
+        run: python -m scripts.export_stls --profile MAXIMERA-Cutlery-6-Trays --output STLs
       - name: Upload rendered STLs and preview screenshots
         uses: actions/upload-artifact@v4
         with:
@@ -70,7 +75,10 @@ jobs:
             exit 0
           fi
           git add docs/images/
+          if [ "$branch" = 'fix/maximera-six-trays' ]; then
+            git add STLs/MAXIMERA-Cutlery-6-Trays-without-connectors/
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m 'Refresh README screenshots [skip ci]'
+            git commit -m 'Publish verified CAD images and STL exports [skip ci]'
             git push origin "HEAD:$branch"
           fi
