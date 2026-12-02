@@ -81,6 +81,62 @@ These ten additional **OpenSCAD CAD previews** cover every physical tray in the 
 | <a href="docs/images/cad/connector-underside.png"><img src="docs/images/cad/connector-underside.png" alt="Connector underside" width="256" height="192"></a> | <a href="docs/images/cad/connector-profile.png"><img src="docs/images/cad/connector-profile.png" alt="Connector side profile" width="256" height="192"></a> |
 | Bottom-facing view of the reduced first-layer footprint | Full fitting profile resumes above the 1 mm relief |
 
+## MAXIMERA Cutlery — six-tray, extended-middle variation
+
+Select **MAXIMERA Cutlery (6 Trays)** in the Customizer for the connector-free version,
+or **MAXIMERA Cutlery (6 Trays With Connectors)** for the same layout with sockets and the original R30 fillet.
+The original five-tray presets and their printable sets are retained unchanged.
+
+This variation uses thirteen logical rows and three columns. Rows 1–2 and
+3–4 each form a separate full-width rear tray; rows 5–11 form three longer
+middle trays; rows 12–13 form one full-width front tray. The original access
+cutout is centered at row 8. Nominal lengths use the same 474 mm usable
+drawer length (1 mm total clearance).
+
+| Section | Rows | Physical trays | Nominal depth (mm) |
+| --- | --- | ---: | ---: |
+| Rear 1 | 1–2 | 1 | 72.92 |
+| Rear 2 | 3–4 | 1 | 72.92 |
+| Middle | 5–11 | 3 | 255.23 |
+| Front | 12–13 | 1 | 72.92 |
+
+The middle trays gain 18.23 mm over the original 237 mm length. Both new
+presets retain the original wall slope (190/218 mm nominal slope inputs),
+upper flare, 2 mm wall/base stock, and 60° print angle. The lower exterior
+chamfer rises 17 mm with a 9.81 mm horizontal run per side, producing
+a calculated 176.69 mm actual bed footprint against the measured 178 mm
+drawer floor. The connector-free automatic interior radius is 19 mm;
+the connector preset keeps R30 and all dogbone dimensions unchanged.
+Test physical fit before printing a full set.
+
+### Ready-to-print STLs
+
+[Connector-free six-tray STL set](STLs/MAXIMERA-Cutlery-6-Trays-without-connectors/)
+— use its generated `manifest.json` for exact copies and rotations.
+Only the connector-free variation is published as ready-to-print STLs.
+Regenerate it using `python -m scripts.export_stls --profile MAXIMERA-Cutlery-6-Trays`.
+Generate actual CAD views with `python -m scripts.maximera_gallery`.
+
+| 3D overview | Orthographic plan |
+| --- | --- |
+| <a href="docs/images/cad/maximera-6-trays-3d.png"><img src="docs/images/cad/maximera-6-trays-3d.png" alt="3D overview" width="256" height="192"></a> | <a href="docs/images/cad/maximera-6-trays-top.png"><img src="docs/images/cad/maximera-6-trays-top.png" alt="Orthographic plan" width="256" height="192"></a> |
+
+| Long-side elevation | Front elevation — actual chamfer and rim |
+| --- | --- |
+| <a href="docs/images/cad/maximera-6-trays-side.png"><img src="docs/images/cad/maximera-6-trays-side.png" alt="Long-side elevation" width="256" height="192"></a> | <a href="docs/images/cad/maximera-6-trays-front.png"><img src="docs/images/cad/maximera-6-trays-front.png" alt="Front elevation — actual chamfer and rim" width="256" height="192"></a> |
+
+| First rear tray | Second rear tray |
+| --- | --- |
+| <a href="docs/images/cad/maximera-6-trays-rear1.png"><img src="docs/images/cad/maximera-6-trays-rear1.png" alt="First rear tray" width="256" height="192"></a> | <a href="docs/images/cad/maximera-6-trays-rear2.png"><img src="docs/images/cad/maximera-6-trays-rear2.png" alt="Second rear tray" width="256" height="192"></a> |
+
+| Outer middle tray | Center middle tray |
+| --- | --- |
+| <a href="docs/images/cad/maximera-6-trays-middle-outer.png"><img src="docs/images/cad/maximera-6-trays-middle-outer.png" alt="Outer middle tray" width="256" height="192"></a> | <a href="docs/images/cad/maximera-6-trays-middle-center.png"><img src="docs/images/cad/maximera-6-trays-middle-center.png" alt="Center middle tray" width="256" height="192"></a> |
+
+| Front tray | Front underside — no sockets |
+| --- | --- |
+| <a href="docs/images/cad/maximera-6-trays-front-tray.png"><img src="docs/images/cad/maximera-6-trays-front-tray.png" alt="Front tray" width="256" height="192"></a> | <a href="docs/images/cad/maximera-6-trays-front-underside.png"><img src="docs/images/cad/maximera-6-trays-front-underside.png" alt="Front underside — no sockets" width="256" height="192"></a> |
+
 ## Metal Cabinet Drawer — four CAD views
 
 The **Metal Cabinet Drawer** preset measures **315 × 460 × 100 mm** inside

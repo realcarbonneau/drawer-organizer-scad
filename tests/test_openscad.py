@@ -1284,3 +1284,41 @@ def test_front_and_rear_exterior_bed_edges_use_unified_relief(tmp_path):
     assert "outside ? concat([[JOIN_X,0],[0,JOIN_Z],[0,H]]" in scad
     assert "JOIN_Z=ELEPHANT_FOOT_Z;" in scad
     assert "CONNECTOR_FOOT_REQUEST=max(0,Elephant_foot_mm);" in scad
+
+@pytest.mark.parametrize("name,radius", [
+    ("MAXIMERA Cutlery (6 Trays)", 19),
+    ("MAXIMERA Cutlery (6 Trays With Connectors)", 30),
+])
+def test_maximera_six_tray_geometry(tmp_path, name, radius):
+    path = tmp_path / f"six-front-r{radius}.stl"
+    result = _openscad_render(path, {"Output_mode":1,"Selected_row":12,"Selected_column":1},
+                              preset_name=name, timeout=300)
+    require_render_ok(result, path)
+    mesh = trimesh.load(path, force="mesh", process=True)
+    assert mesh.is_watertight and mesh.body_count == 1 and mesh.volume > 0
+    assert mesh.bounds[0,2] == pytest.approx(0, abs=.03)
+    # Retain the existing 190/218 wall slope; the deeper chamfer alone
+    # reduces the actual bottom footprint to approximately 176.69 mm.
+    for z in (.2, 10, 17, 30, 60):
+        section = mesh.section(plane_origin=[0,0,z], plane_normal=[0,0,1])
+        assert section is not None
+        pts = np.vstack(section.discrete)
+        slope = 14/65
+        width = 189 + 2*slope*z - 2*max(0,17-z)*(1/math.tan(math.radians(60))-slope)
+        assert np.ptp(pts[:,0]) == pytest.approx(width, abs=.10)
+    assert mesh.extents[1] == pytest.approx(474*2/13, abs=.08)
+    out = result.stdout + result.stderr
+    match = re.search(r'"INNER BOTTOM ROUNDING \(requested / chamfer-protected minimum / effective\)", ([\d.e+-]+), ([\d.e+-]+), ([\d.e+-]+)', out)
+    assert match and float(match.group(3)) == pytest.approx(radius)
+
+def test_six_tray_connector_matches_legacy_dogbone(tmp_path):
+    meshes = []
+    for preset_name in ("Kitchen cutlery drawer", "MAXIMERA Cutlery (6 Trays With Connectors)"):
+        path = tmp_path / (str(len(meshes))+".stl")
+        result = _openscad_render(path, {"Output_mode":2,"Loose_connector_quantity":1},
+                                  preset_name=preset_name, timeout=300)
+        require_render_ok(result,path)
+        meshes.append(trimesh.load(path,force="mesh",process=True))
+    assert meshes[0].is_watertight and meshes[1].is_watertight
+    assert meshes[0].volume == pytest.approx(meshes[1].volume, abs=.001)
+    assert np.allclose(meshes[0].bounds, meshes[1].bounds, atol=.001)

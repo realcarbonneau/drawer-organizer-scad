@@ -57,7 +57,7 @@ jobs:
             requirements-dev.txt
           if-no-files-found: error
       - name: Commit generated CAD reference images to the source branch
-        if: github.event_name == 'push'
+        if: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[maximera-six-only]') }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
