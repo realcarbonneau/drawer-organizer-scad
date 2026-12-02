@@ -1,5 +1,8 @@
 {
   "profile": "MAXIMERA Cutlery (Default)",
+  "drawer_floor_inside_width_mm": 178.0,
+  "inner_bottom_radius_requested_mm": 0.0,
+  "inner_bottom_radius_effective_mm": 12.0,
   "connectors_enabled": false,
   "placements": [
     {
