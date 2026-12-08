@@ -479,7 +479,7 @@ def test_unfittable_drawer_chamfer_reports_no_geometry(tmp_path,radius,height):
     assert path.stat().st_size<400
 
 
-@pytest.mark.parametrize("inner",[0,1,12,18,20,24,30,35,62])
+@pytest.mark.parametrize("inner",[0,1,12,18,20,24,30,35,62,63])
 def test_inner_bottom_radius_enforces_chamfer_protected_minimum(tmp_path,inner):
     out,path=render_csg(tmp_path,f"inner_bottom_radius_{inner}",{
         "Output_mode":1,"Selected_row":3,"Selected_column":2,
@@ -498,7 +498,9 @@ def test_inner_bottom_radius_enforces_chamfer_protected_minimum(tmp_path,inner):
         assert "Enforcing the minimum" in out
     else:
         assert "INNER BOTTOM ROUNDING WARNING" not in out
-    if inner>=62:
+    # With H=67 and 2 mm base stock, R62 fits; R63 reaches the
+    # required pre-rim clearance boundary and must be rejected.
+    if inner>=63:
         assert "INNER FLOOR FILLET DOES NOT FIT" in out
         assert "Nothing rendered" in out
         assert path.stat().st_size<400

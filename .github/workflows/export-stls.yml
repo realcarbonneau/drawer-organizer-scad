@@ -36,7 +36,11 @@ jobs:
           sudo apt-get install -y openscad
           python -m pip install numpy trimesh networkx scipy
       - name: Export connector and connector-free sets for drawer presets
-        run: python -m scripts.export_stls --output STLs
+        run: |
+          # The six-tray MAXIMERA workflow owns that collection exclusively.
+          python -m scripts.export_stls --output STLs --profile MAXIMERA-Cutlery
+          python -m scripts.export_stls --output STLs --profile Metal-Cabinet-Drawer
+          python -m scripts.export_stls --output STLs --profile Metal-Cabinet-Drawer-7-Trays
       - name: Upload printable STL collections
         uses: actions/upload-artifact@v4
         with:
@@ -48,12 +52,23 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add STLs/
+          branch="${GITHUB_REF#refs/heads/}"
+          git fetch origin "$branch"
+          if ! git diff --quiet HEAD "origin/$branch" -- \
+              drawer-organizer-v12.scad drawer-organizer-v12.json \
+              scripts/export_stls.py scripts/organizer_cli.py; then
+            echo "CAD source changed; skip stale STL publication."
+            exit 0
+          fi
+          git add STLs/MAXIMERA-Cutlery-with-connectors/ \
+              STLs/MAXIMERA-Cutlery-without-connectors/ \
+              STLs/Metal-Cabinet-Drawer-with-connectors/ \
+              STLs/Metal-Cabinet-Drawer-without-connectors/ \
+              STLs/Metal-Cabinet-Drawer-7-Trays-without-connectors/
           if git diff --cached --quiet; then
             echo "STLs already up to date."
             exit 0
           fi
           git commit -m 'Publish drawer profile STL sets [skip ci]'
-          branch="${GITHUB_REF#refs/heads/}"
           git pull --rebase origin "$branch"
           git push origin "HEAD:$branch"
