@@ -12,6 +12,8 @@ These are **OpenSCAD previews from v12 geometry**, not photos or slicer results.
 
 ## Default printable cutlery profile
 
+With the updated **67 mm drawer inside height** and the existing **10 mm above-rim extension**, the MAXIMERA trays now reach **77 mm total printed height**. This applies to both the original and six-tray MAXIMERA layouts; the metal cabinet presets remain unchanged.
+
 The named OpenSCAD preset **MAXIMERA Cutlery (Default)** uses five physical trays: one fused full-width rear tray spanning rows 1–2, three middle trays spanning rows 3–5, and one full-width front tray in row 6. The preset starts with connectors **off**. The fused rear tray is 189 × 158 mm; the front tray is 189 × 79 mm. The two outside middle trays may share one STL after 180° rotation, for four distinct printable tray shapes. The earlier **Kitchen cutlery drawer** preset remains available as a connector-enabled variant.
 
 ### Ready-to-print STLs
@@ -101,10 +103,11 @@ drawer length (1 mm total clearance).
 | Front | 12–13 | 1 | 72.92 |
 
 The middle trays gain 18.23 mm over the original 237 mm length. Both new
-presets retain the original wall slope (190/218 mm nominal slope inputs),
+presets retain the original measured floor/top widths (190/218 mm),
+with their wall draft recalculated for the 67 mm inside height,
 upper flare, 2 mm wall/base stock, and 60° print angle. The lower exterior
 chamfer rises 17 mm with a 9.81 mm horizontal run per side, producing
-a calculated 176.69 mm actual bed footprint against the measured 178 mm
+a calculated 176.48 mm actual bed footprint against the measured 178 mm
 drawer floor. The connector-free automatic interior radius is 19 mm;
 the connector preset keeps R30 and all dogbone dimensions unchanged.
 Test physical fit before printing a full set.
@@ -246,7 +249,7 @@ One **Elephant_foot_mm = 1** setting now controls all printed first-layer edges:
 | --- | ---: | --- |
 | Straight edges | Off by default | When checked, use top width at the floor; ignore Drawer_floor_width_mm |
 | Drawer top inside width / floor inside width | 218 / 190 | Measured inside widths; 1 mm total clearance is subtracted |
-| Drawer inside length / inside height | 475 / 65 | Measured from front to rear / floor to drawer rim |
+| Drawer inside length / inside height | 475 / 67 | Measured from front to rear / floor to drawer rim |
 | Grid | 3 columns × 6 rows | Row 1 is rear; column 1 is left as viewed from the drawer front |
 | Row starts | 1, continued, 3, continued, continued, 1 | Five trays: one fused full-width rear, three middle, front full width |
 | Floor / wall thickness | 2 / 2 | Nominal base and divider stock |

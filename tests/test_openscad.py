@@ -170,7 +170,7 @@ def test_default_kitchen_parts_are_single_watertight_solids(tmp_path,row,col):
     })
     assert m.body_count == 1
     assert "TRAY rows" in out
-    assert m.bounds[1,2] == pytest.approx(75,abs=0.05)
+    assert m.bounds[1,2] == pytest.approx(77,abs=0.05)
 
 
 @pytest.mark.parametrize("row,col,expected",[
@@ -201,7 +201,7 @@ def test_print_angles_create_valid_solids(tmp_path,angle):
         "Print_overhang_angle_deg":angle,
         "Drawer_floor_corner_radius_mm":4 if angle<45 else 10
     })
-    assert m.extents[2] >= 65
+    assert m.extents[2] >= 67
     assert f"{angle}," in out
 
 
@@ -212,7 +212,7 @@ def test_large_rim_runs_use_fixed_height_without_crashing(tmp_path,angle,height)
         "Print_overhang_angle_deg":angle,"Tray_height_above_rim_mm":height,
         "Drawer_floor_corner_radius_mm":4 if angle<45 else 10
     })
-    assert m.bounds[1,2] == pytest.approx(65+height,abs=0.12)
+    assert m.bounds[1,2] == pytest.approx(67+height,abs=0.12)
     assert 'RIM (angle FROM PRINT BED / fixed height / derived projection)' in output
 
 
@@ -365,8 +365,8 @@ def test_sidewall_taper_independent_of_lower_corner_relief(
     expected_expansion=(top-floor)/2
     effective_rise=max(corner,1)
     assert expansion == pytest.approx(expected_expansion)
-    assert height == pytest.approx(65)
-    assert k == pytest.approx(expected_expansion/65, abs=0.0001)
+    assert height == pytest.approx(67)
+    assert k == pytest.approx(expected_expansion/67, abs=0.0001)
     assert tip_x == pytest.approx(-k*effective_rise, abs=0.001)
     assert foot_x-tip_x == pytest.approx(
         effective_rise/math.tan(math.radians(60)),abs=0.003
@@ -431,7 +431,7 @@ def test_sidewalls_are_outward_drafted_and_rear_wall_is_vertical(tmp_path):
     rear = m.vertices[np.abs(m.vertices[:,1]-158)<0.03]
     assert rear.size > 0
     assert rear[:,2].min() >= 0
-    assert np.any((rear[:,2]>=64.5)&(rear[:,2]<=65.5))
+    assert np.any((rear[:,2]>=66.5)&(rear[:,2]<=67.5))
     assert m.bounds[0,0] < -10, "Outer left wall must slope outward to top"
     assert m.bounds[1,0] > 189, "Outer right wall must slope outward to top"
 
@@ -982,10 +982,10 @@ def test_rounded_top_corners_wrap_in_xy_plane(tmp_path):
     mesh, _ = render_stl(tmp_path, "top_xy_round", {
         "Output_mode": 1, "Selected_row": 1, "Selected_column": 1
     })
-    # The rear-left corner is x≈-17, y≈158 and z≈75. Rounding in XZ
+    # The rear-left corner is x≈-17, y≈158 and z≈77. Rounding in XZ
     # alone leaves a sharp plan-view XY corner; the new 3D mask must
     # create intermediate points in BOTH x and y near that corner.
-    section = mesh.section(plane_origin=[0, 0, 74.6], plane_normal=[0, 0, 1])
+    section = mesh.section(plane_origin=[0, 0, 76.6], plane_normal=[0, 0, 1])
     assert section is not None
     vertices = np.vstack(section.discrete)
     outer = vertices[(vertices[:, 0] < -16.4) & (vertices[:, 1] > 157.5)]
@@ -1006,14 +1006,14 @@ def test_inner_lip_transition_is_delayed_and_continuous(tmp_path):
                 xs.append(float(a[0]+(b[0]-a[0])*(z-a[2])/(b[2]-a[2])))
         assert len(xs)>=2
         return sorted(set(xs))
-    # Inner wall continues along ordinary drawer draft for 2 mm above H=65.
-    x64=left_bound(64)[-1];x65=left_bound(65)[-1];x66=left_bound(66)[-1]
-    assert x66-x65 == pytest.approx(x65-x64,abs=0.06)
-    # After H+B=67 it follows the lip's outer print ramp angle.
-    x67_5=left_bound(67.5)[-1];x68_5=left_bound(68.5)[-1]
-    assert x68_5-x67_5 == pytest.approx(-1/math.tan(math.radians(60)),abs=0.05)
-    assert min(left_bound(68.5)[-1]-left_bound(68.5)[0],
-               left_bound(65)[-1]-left_bound(65)[0]) >= 2.0
+    # Inner wall continues along ordinary drawer draft for 2 mm above H=67.
+    x66=left_bound(66)[-1];x67=left_bound(67)[-1];x68=left_bound(68)[-1]
+    assert x68-x67 == pytest.approx(x67-x66,abs=0.06)
+    # After H+B=69 it follows the lip's outer print ramp angle.
+    x69_5=left_bound(69.5)[-1];x70_5=left_bound(70.5)[-1]
+    assert x70_5-x69_5 == pytest.approx(-1/math.tan(math.radians(60)),abs=0.05)
+    assert min(left_bound(70.5)[-1]-left_bound(70.5)[0],
+               left_bound(67)[-1]-left_bound(67)[0]) >= 2.0
 
 def test_cutout_has_two_tangent_rounds_at_requested_riser_angle(tmp_path):
     mesh,output = render_stl(tmp_path,"tangent_cutout", {
@@ -1032,7 +1032,7 @@ def test_cutout_has_two_tangent_rounds_at_requested_riser_angle(tmp_path):
     floor_z=float(floor_match.group(1))
     lower=pts[(pts[:,2]>floor_z+0.1)&(pts[:,2]<floor_z+8.5)
               &(pts[:,1]>90)&(pts[:,1]<150)]
-    upper=pts[(pts[:,2]>69)&(pts[:,2]<75.1)&(pts[:,1]>50)&(pts[:,1]<190)]
+    upper=pts[(pts[:,2]>71)&(pts[:,2]<77.1)&(pts[:,1]>50)&(pts[:,1]<190)]
     assert len(np.unique(np.round(lower[:,2],2))) >= 4
     assert len(np.unique(np.round(upper[:,2],2))) >= 4
 
@@ -1045,7 +1045,7 @@ def test_independent_connector_clearances_keep_blind_sockets_watertight(tmp_path
     })
     assert mesh.body_count==1
     assert "CONNECTOR CLEARANCES (total side / each side / top)" in output
-    assert mesh.bounds[1,2]==pytest.approx(75,abs=0.05)
+    assert mesh.bounds[1,2]==pytest.approx(77,abs=0.05)
 
 def test_connector_uses_full_12mm_height_under_13mm_blind_pocket(tmp_path):
     male,output=render_stl(tmp_path,"male_nominal_top_clearance",{
@@ -1078,7 +1078,7 @@ def test_rim_uses_exact_selected_overhang_angle(tmp_path,angle):
         "Print_overhang_angle_deg":angle,"Tray_height_above_rim_mm":height,
         "Drawer_floor_corner_radius_mm":4 if angle<45 else 10
     })
-    assert mesh.bounds[1,2] == pytest.approx(65+height,abs=0.06)
+    assert mesh.bounds[1,2] == pytest.approx(67+height,abs=0.06)
     assert 'RIM (angle FROM PRINT BED / fixed height / derived projection)' in output
     path=mesh.section(plane_origin=[0,79,0],plane_normal=[0,1,0])
     assert path is not None
@@ -1090,8 +1090,8 @@ def test_rim_uses_exact_selected_overhang_angle(tmp_path,angle):
                 xs.append(float(a[0]+(b[0]-a[0])*(z-a[2])/(b[2]-a[2])))
         assert xs
         return min(xs)
-    first=outer_x(65+0.1*height)
-    second=outer_x(65+0.3*height)
+    first=outer_x(67+0.1*height)
+    second=outer_x(67+0.3*height)
     measured_angle=math.degrees(math.atan2(0.2*height,first-second))
     assert measured_angle==pytest.approx(angle,abs=0.4)
 
@@ -1101,7 +1101,7 @@ def test_rim_without_flare_retains_height(tmp_path):
         "Rim_left":False,"Rim_right":False,"Rim_front":False,"Rim_rear":False,
         "Tray_height_above_rim_mm":13
     })
-    assert mesh.bounds[1,2] == pytest.approx(78,abs=0.05)
+    assert mesh.bounds[1,2] == pytest.approx(80,abs=0.05)
 
 def test_rim_parameter_is_derived_not_exposed():
     source, preset = release_paths()
@@ -1303,7 +1303,7 @@ def test_maximera_six_tray_geometry(tmp_path, name, radius):
         section = mesh.section(plane_origin=[0,0,z], plane_normal=[0,0,1])
         assert section is not None
         pts = np.vstack(section.discrete)
-        slope = 14/65
+        slope = 14/67
         width = 189 + 2*slope*z - 2*max(0,17-z)*(1/math.tan(math.radians(60))-slope)
         assert np.ptp(pts[:,0]) == pytest.approx(width, abs=.10)
     assert mesh.extents[1] == pytest.approx(474*2/13, abs=.08)

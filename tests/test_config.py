@@ -387,6 +387,25 @@ def test_metal_gallery_uses_four_genuine_3d_and_orthographic_views():
     assert previews == sorted(previews)
 
 
+def test_all_maximera_variants_share_new_67mm_inside_height():
+    _, config_path = release_paths()
+    for name in (
+        "MAXIMERA Cutlery (Default)",
+        "Kitchen cutlery drawer",
+        "MAXIMERA Cutlery (6 Trays)",
+        "MAXIMERA Cutlery (6 Trays With Connectors)",
+    ):
+        params = preset_parameters(config_path, name)
+        assert params["Drawer_inside_height_mm"] == "67"
+        assert params["Tray_height_above_rim_mm"] == "10"
+    for name in ("Metal Cabinet Drawer", "Metal Cabinet Drawer (7 Trays)"):
+        params = preset_parameters(config_path, name)
+        assert params["Drawer_inside_height_mm"] == "100"
+        assert params["Tray_height_above_rim_mm"] == "15"
+    source, _ = release_paths()
+    assert "Drawer_inside_height_mm = 67; // [20:1:200]" in source.read_text()
+
+
 def test_maximera_six_tray_presets():
     _, preset = release_paths()
     plain = preset_parameters(preset, "MAXIMERA Cutlery (6 Trays)")

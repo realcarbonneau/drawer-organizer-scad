@@ -16,7 +16,7 @@ Straight_edges = false;
 Drawer_top_inside_width_mm = 218; // [60:1:1000]
 Drawer_floor_inside_width_mm = 190; // [50:1:1000]
 Drawer_inside_length_mm = 475; // [60:1:1200]
-Drawer_inside_height_mm = 65; // [20:1:200]
+Drawer_inside_height_mm = 67; // [20:1:200]
 // Separate lower OUTSIDE clearance for the drawer's own floor corner.
 // Choose 0 for a sharp square cabinet corner; this does not disable
 // elephant-foot compensation or the tray's INNER bottom rounding.

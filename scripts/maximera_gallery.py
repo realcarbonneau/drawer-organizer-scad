@@ -15,17 +15,18 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     pitch = 474 / 13
+    mid_height = 77 / 2  # 67 mm drawer inside + 10 mm above rim
     # Full assembly center includes three 7-mm gaps along Y.
     views = [
-        ("3d", (101.5,247.5,37.5,58,0,35,1600), 0,1,1),
-        ("top", (101.5,247.5,37.5,0,0,0,1550), 0,1,1),
-        ("side", (101.5,247.5,37.5,90,0,90,1550), 0,1,1),
-        ("front", (94.5,pitch,37.5,90,0,0,850), 1,12,1),
-        ("rear1", (94.5,pitch,37.5,58,0,35,850), 1,1,1),
-        ("rear2", (94.5,pitch,37.5,58,0,35,850), 1,3,1),
-        ("middle-outer", (31.5,3.5*pitch,37.5,58,0,35,1000), 1,5,1),
-        ("middle-center", (31.5,3.5*pitch,37.5,58,0,35,1000), 1,5,2),
-        ("front-tray", (94.5,pitch,37.5,58,0,35,850), 1,12,1),
+        ("3d", (101.5,247.5,mid_height,58,0,35,1600), 0,1,1),
+        ("top", (101.5,247.5,mid_height,0,0,0,1550), 0,1,1),
+        ("side", (101.5,247.5,mid_height,90,0,90,1550), 0,1,1),
+        ("front", (94.5,pitch,mid_height,90,0,0,850), 1,12,1),
+        ("rear1", (94.5,pitch,mid_height,58,0,35,850), 1,1,1),
+        ("rear2", (94.5,pitch,mid_height,58,0,35,850), 1,3,1),
+        ("middle-outer", (31.5,3.5*pitch,mid_height,58,0,35,1000), 1,5,1),
+        ("middle-center", (31.5,3.5*pitch,mid_height,58,0,35,1000), 1,5,2),
+        ("front-tray", (94.5,pitch,mid_height,58,0,35,850), 1,12,1),
         ("front-underside", (94.5,pitch,30,145,0,35,850), 1,12,1),
     ]
     with tempfile.TemporaryDirectory() as folder:
