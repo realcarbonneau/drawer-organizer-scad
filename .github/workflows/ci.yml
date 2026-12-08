@@ -61,16 +61,20 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          # A later push may have advanced this branch. Let that newer run publish
-          # the matching screenshots rather than failing a non-FF git push.
+          # The six-tray gallery may publish its separate PNGs while this
+          # longer job runs. Rebase the default gallery only if all CAD source
+          # inputs are unchanged; never publish screenshots from stale geometry.
           branch="${GITHUB_REF#refs/heads/}"
           git fetch origin "$branch"
-          if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$branch")" ]; then
-            echo "Branch has advanced; skipping stale screenshot publication."
+          if ! git diff --quiet HEAD "origin/$branch" -- \
+              drawer-organizer-v12.scad drawer-organizer-v12.json \
+              scripts/ requirements-dev.txt; then
+            echo "CAD source changed on main; skip stale gallery publication."
             exit 0
           fi
           git add docs/images/
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh README screenshots [skip ci]'
+            git pull --rebase origin "$branch"
             git push origin "HEAD:$branch"
           fi
